@@ -9,7 +9,13 @@ import { sellTicketsAction, type TicketSaleState } from "./actions";
 const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const peso = (cents: number) => currency.format(cents / 100);
 
-export function TicketSalePanel({ departure }: { departure: TicketOfficeDepartureView | null }) {
+export function TicketSalePanel({
+  departure,
+  cancelledBoardingIds,
+}: {
+  departure: TicketOfficeDepartureView | null;
+  cancelledBoardingIds: string[];
+}) {
   const [state, formAction, pending] = useActionState<TicketSaleState, FormData>(
     sellTicketsAction,
     { status: "idle" },
@@ -25,7 +31,7 @@ export function TicketSalePanel({ departure }: { departure: TicketOfficeDepartur
             No hay una embarcación abordando en este muelle.
           </p>
         </div>
-        <TicketSaleResult state={state} />
+        <TicketSaleResult state={state} cancelledBoardingIds={cancelledBoardingIds} />
       </section>
     );
   }
@@ -129,12 +135,18 @@ export function TicketSalePanel({ departure }: { departure: TicketOfficeDepartur
         </form>
       )}
 
-      <TicketSaleResult state={state} />
+      <TicketSaleResult state={state} cancelledBoardingIds={cancelledBoardingIds} />
     </section>
   );
 }
 
-function TicketSaleResult({ state }: { state: TicketSaleState }) {
+function TicketSaleResult({
+  state,
+  cancelledBoardingIds,
+}: {
+  state: TicketSaleState;
+  cancelledBoardingIds: string[];
+}) {
   if (state.status === "idle") return null;
   if (state.status === "error") {
     return (
@@ -144,24 +156,47 @@ function TicketSaleResult({ state }: { state: TicketSaleState }) {
     );
   }
 
+  const cancelledIds = new Set(cancelledBoardingIds);
+  const hasCancelledTickets = state.confirmation.tickets.some((ticket) =>
+    cancelledIds.has(ticket.boardingId),
+  );
+
   return (
     <article className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
       <p className="font-bold">Venta registrada · {peso(state.confirmation.totalCents)}</p>
+      {hasCancelledTickets && (
+        <p role="status" className="mt-2 text-sm font-semibold">
+          Abordaje cancelado.
+        </p>
+      )}
       <p className="mt-1 text-sm">
         {state.confirmation.vesselName} → {state.confirmation.destinationDockName}
       </p>
       <ul className="mt-3 flex flex-col gap-2 text-sm">
-        {state.confirmation.tickets.map((ticket) => (
-          <li key={ticket.boardingId} className="flex flex-wrap justify-between gap-2">
-            <span>
-              Lugar {ticket.seatNumber} · {categoryLabel(ticket.fareCategory)}
-            </span>
-            <span className="font-mono font-bold" aria-label="Código del boleto">
-              {ticket.ticketCode}
-            </span>
-            <span>{peso(ticket.amountCents)}</span>
-          </li>
-        ))}
+        {state.confirmation.tickets.map((ticket) => {
+          const cancelled = cancelledIds.has(ticket.boardingId);
+          return (
+            <li
+              key={ticket.boardingId}
+              className={`flex flex-wrap justify-between gap-2 ${cancelled ? "opacity-70" : ""}`}
+            >
+              <span>
+                Lugar {ticket.seatNumber} · {categoryLabel(ticket.fareCategory)}
+                {cancelled && <strong className="ml-1">(Cancelado)</strong>}
+              </span>
+              {cancelled ? (
+                <span className="font-semibold">Cancelado</span>
+              ) : (
+                <>
+                  <span className="font-mono font-bold" aria-label="Código del boleto">
+                    {ticket.ticketCode}
+                  </span>
+                  <span>{peso(ticket.amountCents)}</span>
+                </>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <button
         type="button"

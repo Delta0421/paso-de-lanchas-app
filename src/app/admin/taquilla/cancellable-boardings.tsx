@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
 import type { CancellableBoardingView } from "@/application/boarding/ticket-office-queries";
 
@@ -9,13 +9,26 @@ import { cancelBoardingAction, type CancelBoardingState } from "./actions";
 const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const peso = (cents: number) => currency.format(cents / 100);
 
-export function CancellableBoardings({ items }: { items: CancellableBoardingView[] }) {
+export function CancellableBoardings({
+  items,
+  cancellationMessage,
+  onBoardingCancelled,
+}: {
+  items: CancellableBoardingView[];
+  cancellationMessage: string | null;
+  onBoardingCancelled: (boardingId: string, message: string) => void;
+}) {
   return (
     <section className="border-line flex flex-col gap-3 rounded-2xl border bg-white p-4 shadow-xs">
       <div>
         <h2 className="font-heading text-ink text-lg font-bold">Abordajes de la salida</h2>
         <p className="text-ink-muted text-xs">Solo puedes cancelar antes de que el viaje inicie.</p>
       </div>
+      {cancellationMessage && (
+        <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+          {cancellationMessage}
+        </p>
+      )}
       {items.length === 0 ? (
         <p className="text-ink-muted text-sm">No hay abordajes activos que se puedan cancelar.</p>
       ) : (
@@ -33,7 +46,7 @@ export function CancellableBoardings({ items }: { items: CancellableBoardingView
               {item.ticketCode && (
                 <p className="text-ink-muted mt-1 font-mono text-xs">Boleto {item.ticketCode}</p>
               )}
-              <CancelBoardingForm boardingId={item.id} />
+              <CancelBoardingForm boardingId={item.id} onBoardingCancelled={onBoardingCancelled} />
             </li>
           ))}
         </ul>
@@ -42,18 +55,35 @@ export function CancellableBoardings({ items }: { items: CancellableBoardingView
   );
 }
 
-function CancelBoardingForm({ boardingId }: { boardingId: string }) {
+function CancelBoardingForm({
+  boardingId,
+  onBoardingCancelled,
+}: {
+  boardingId: string;
+  onBoardingCancelled: (boardingId: string, message: string) => void;
+}) {
   const [state, formAction, pending] = useActionState<CancelBoardingState, FormData>(
     cancelBoardingAction,
     { status: "idle" },
   );
+  const notifiedBoardingId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (state.status !== "success" || notifiedBoardingId.current === state.boardingId) return;
+    notifiedBoardingId.current = state.boardingId;
+    onBoardingCancelled(state.boardingId, state.message);
+  }, [onBoardingCancelled, state]);
 
   return (
     <form action={formAction} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
       <input type="hidden" name="boardingId" value={boardingId} />
-      <label className="text-ink flex flex-1 flex-col gap-1 text-xs font-semibold">
+      <label
+        htmlFor={`motivo-${boardingId}`}
+        className="text-ink flex flex-1 flex-col gap-1 text-xs font-semibold"
+      >
         Motivo obligatorio
         <input
+          id={`motivo-${boardingId}`}
           name="reason"
           required
           maxLength={500}

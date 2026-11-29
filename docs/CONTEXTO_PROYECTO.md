@@ -279,6 +279,9 @@ Este proyecto es **ingeniería de software**: todo código debe:
 - La cancelación requiere motivo y solo aplica antes de iniciar/finalizar el viaje: marca `CANCELLED`, libera el lugar
   y, según el pago original, acredita `REFUND` al monedero o registra el monto devuelto en efectivo con referencia al
   turno de caja en la bitácora inmutable. El cambio y sus registros son transaccionales.
+- Revisión del PR #80: la lista de cancelables solo consulta salidas `BOARDING`/`BOARDING_CLOSED` y devuelve como
+  máximo 100; el motivo está ligado explícitamente a su etiqueta y la interfaz confirma la cancelación, filtra el
+  abordaje y lo marca cancelado en el comprobante de venta.
 
 ### 2026-11-27 — Consulta de la bitácora (#69)
 - `/superadmin/bitacora` (solo `SUPERADMIN`): tabla de 50 registros por página, la más reciente primero, con fecha en

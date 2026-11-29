@@ -68,7 +68,9 @@ repositorio:
 - **Taquilla: venta y cancelación (#45):** venta de 1 a `max_tickets_per_sale` boletos en efectivo, con categorías
   vigentes, lugares consecutivos y código único por boleto; usa el mismo bloqueo de muelle/salida y control de cupo
   del QR. La cancelación pide motivo, marca el abordaje `CANCELLED`, libera el cupo y reembolsa a saldo o registra
-  la salida de efectivo asociada al turno en la bitácora; no permite cancelar viajes iniciados o finalizados.
+  la salida de efectivo asociada al turno en la bitácora; no permite cancelar viajes iniciados o finalizados. La lista
+  se limita a salidas activas/cerradas (máximo 100); el motivo tiene etiqueta accesible y el comprobante marca boletos
+  cancelados y confirma la acción.
 - **En revisión (PRs abiertos):** tarifa vigente #15 (PR #50), fila y salidas #43 (PR #58), cancelar salida y regreso
   #46 (PR #59), horario e incidentes #47 (PR #60), choferes #13 (PR #66), componentes #19 (PR #54).
 - **Permisos en GitHub (D26):** equipo `desarrollo` con escritura; en `develop` todo entra por PR con la CI en verde y
@@ -189,6 +191,7 @@ npm run format             Prettier
 | 2026-11-27 | Omar (con Claude) | Escaneo del QR (#44): `/admin/taquilla` con cámara (html5-qrcode 2.3.8) o lector USB; `boardWithQr` en una transacción (bloqueo de la salida, cupo, tarifa con la Strategy de #15, cobro `FARE_CHARGE`, venta `QR_BALANCE`, abordaje con lugar, credencial y paso de tiempo, bitácora); al llenarse cierra y pasa la siguiente; vehículos en el transbordador; aviso al pasajero cada 5 s (`GET /api/pasajero/abordaje`); la tarifa usa una sola regla de descuento (`isDiscountActive`); pruebas de concurrencia (20 escaneos / 10 lugares) y de navegador |
 | 2026-11-27 | Omar (con Claude) | Bitácora (#69): `/superadmin/bitacora` de solo lectura con filtros por usuario, acción y rango de fechas en hora de México (Zod; un filtro inválido se ignora y se avisa), 50 por página, detalle con contraseñas, tokens y secretos ocultos; prueba de integración de que la base no deja modificar ni borrar (RF-123) |
 | 2026-11-27 | Cova | Taquilla (#45): venta agrupada de boletos en efectivo con tarifa vigente, caja abierta, lugares consecutivos y códigos únicos; cancelación transaccional con motivo, liberación del cupo, reembolso a saldo o registro de devolución contra el turno de caja y bitácora |
+| 2026-11-29 | Cova | Revisión de PR #80: la lista de abordajes excluye salidas canceladas y limita a 100; motivo asociado a su etiqueta; tras cancelar se confirma la acción y el comprobante marca el boleto como cancelado |
 
 ## Registro de errores y soluciones
 

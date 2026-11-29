@@ -7,9 +7,8 @@ import { createPrismaTicketOfficeQueries } from "@/infrastructure/boarding/prism
 import { getCurrentStaffPost } from "@/lib/auth/auth";
 import { requireRole } from "@/lib/auth/require-role";
 
-import { CancellableBoardings } from "./cancellable-boardings";
 import { ScanPanel } from "./scan-panel";
-import { TicketSalePanel } from "./ticket-sale-panel";
+import { TicketOfficePanels } from "./ticket-office-panels";
 
 export const metadata: Metadata = { title: "Taquilla · Venta y abordaje" };
 
@@ -80,8 +79,7 @@ async function TaquillaContent() {
           </section>
 
           <ScanPanel isFerry={boarding?.vesselKind === "FERRY"} disabled={!boarding} />
-          <TicketSalePanel departure={ticketDeparture} />
-          <CancellableBoardings items={cancellableBoardings} />
+          <TicketOfficePanels departure={ticketDeparture} boardings={cancellableBoardings} />
         </>
       )}
     </main>

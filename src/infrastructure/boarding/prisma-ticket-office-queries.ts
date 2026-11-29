@@ -70,10 +70,11 @@ export function createPrismaTicketOfficeQueries(db: PrismaClient = prisma): Tick
           status: "BOARDED",
           departure: {
             originDockId: dockId,
-            status: { in: ["BOARDING", "BOARDING_CLOSED", "CANCELLED"] },
+            status: { in: ["BOARDING", "BOARDING_CLOSED"] },
           },
         },
         orderBy: [{ departure: { createdAt: "asc" } }, { seatNumber: "asc" }],
+        take: 100,
         select: {
           id: true,
           seatNumber: true,

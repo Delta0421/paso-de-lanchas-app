@@ -10,6 +10,7 @@ import { createSellTickets } from "@/application/boarding/sell-tickets";
 import { Money } from "@/domain/shared/money";
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaBoardingStore } from "@/infrastructure/boarding/prisma-boarding-store";
+import { createPrismaTicketOfficeQueries } from "@/infrastructure/boarding/prisma-ticket-office-queries";
 import { cryptoTicketCodeGenerator } from "@/infrastructure/boarding/crypto-ticket-code-generator";
 
 const url = process.env.DATABASE_URL_TEST;
@@ -178,6 +179,12 @@ describe.skipIf(!prisma)("venta y cancelación de boletos en PostgreSQL", () => 
       amountCents: fareCents,
       reason: "Error de captura",
     });
+    const cancellableBoardings = await createPrismaTicketOfficeQueries(db).listCancellableBoardings(
+      actor.dockId,
+    );
+    expect(cancellableBoardings.map((boarding) => boarding.id)).toEqual([
+      confirmation.tickets[1].boardingId,
+    ]);
   });
 
   it("rechaza el lote completo si no hay lugares para todos", async () => {

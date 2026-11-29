@@ -58,7 +58,7 @@ export type TicketSaleState =
 
 export type CancelBoardingState =
   | { status: "idle" }
-  | { status: "success"; message: string }
+  | { status: "success"; boardingId: string; message: string }
   | { status: "error"; message: string };
 
 const boardWithQr = createBoardWithQr({
@@ -164,10 +164,16 @@ export async function cancelBoardingAction(
   };
 
   try {
-    await cancelBoarding(input, ticketOfficeActor(admin.id, post.dockId, post.deviceId));
-    revalidatePath("/admin/taquilla");
+    const result = await cancelBoarding(
+      input,
+      ticketOfficeActor(admin.id, post.dockId, post.deviceId),
+    );
     revalidatePath("/pasajero/saldo");
-    return { status: "success", message: "Abordaje cancelado y devolución registrada." };
+    return {
+      status: "success",
+      boardingId: result.boardingId,
+      message: "Abordaje cancelado y devolución registrada.",
+    };
   } catch (error) {
     if (error instanceof InputError || error instanceof DomainError) {
       return {
