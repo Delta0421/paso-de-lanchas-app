@@ -75,6 +75,10 @@ repositorio:
   supera `max_trip_minutes`. `finishTrip` y su prueba están hechos, pero **falta cablear el botón "Terminar viaje"** hasta
   que el #46 (`createReturnDeparture`) esté en `develop`: la Server Action debe armar
   `createFinishTrip(new PrismaTripRepository(prisma), createReturnDeparture(...))`.
+- **Viajes del chofer listos (issue #49, 2026-11-29):** el chofer ve sus embarcaciones, inicia y termina el viaje y
+  comparte su GPS mientras está "En tránsito". Terminar usa `createReturnDeparture` (#46) vía
+  `composeFinishTrip` (`src/infrastructure/trips/`): cierra el viaje y encola la salida de regreso en una sola transacción.
+  El admin puede iniciar y terminar como respaldo y ve un aviso si un viaje supera `max_trip_minutes`.
 
 ## Stack (versiones instaladas)
 
