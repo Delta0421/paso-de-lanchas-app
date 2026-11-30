@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 
 import type { CancellableBoardingView } from "@/application/boarding/ticket-office-queries";
 
@@ -63,16 +63,15 @@ function CancelBoardingForm({
   onBoardingCancelled: (boardingId: string, message: string) => void;
 }) {
   const [state, formAction, pending] = useActionState<CancelBoardingState, FormData>(
-    cancelBoardingAction,
+    async (previousState, formData) => {
+      const result = await cancelBoardingAction(previousState, formData);
+      if (result.status === "success") {
+        onBoardingCancelled(result.boardingId, result.message);
+      }
+      return result;
+    },
     { status: "idle" },
   );
-  const notifiedBoardingId = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (state.status !== "success" || notifiedBoardingId.current === state.boardingId) return;
-    notifiedBoardingId.current = state.boardingId;
-    onBoardingCancelled(state.boardingId, state.message);
-  }, [onBoardingCancelled, state]);
 
   return (
     <form action={formAction} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">

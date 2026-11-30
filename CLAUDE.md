@@ -192,6 +192,7 @@ npm run format             Prettier
 | 2026-11-27 | Omar (con Claude) | Bitácora (#69): `/superadmin/bitacora` de solo lectura con filtros por usuario, acción y rango de fechas en hora de México (Zod; un filtro inválido se ignora y se avisa), 50 por página, detalle con contraseñas, tokens y secretos ocultos; prueba de integración de que la base no deja modificar ni borrar (RF-123) |
 | 2026-11-27 | Cova | Taquilla (#45): venta agrupada de boletos en efectivo con tarifa vigente, caja abierta, lugares consecutivos y códigos únicos; cancelación transaccional con motivo, liberación del cupo, reembolso a saldo o registro de devolución contra el turno de caja y bitácora |
 | 2026-11-29 | Cova | Revisión de PR #80: la lista de abordajes excluye salidas canceladas y limita a 100; motivo asociado a su etiqueta; tras cancelar se confirma la acción y el comprobante marca el boleto como cancelado |
+| 2026-11-30 | Cova | Revisión final de PR #80: el callback de cancelación se ejecuta dentro de la acción de `useActionState` para que no se pierda al revalidar; prueba E2E confirma mensaje, comprobante cancelado y cupo actualizado |
 
 ## Registro de errores y soluciones
 

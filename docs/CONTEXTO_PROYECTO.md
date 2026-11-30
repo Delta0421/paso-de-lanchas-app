@@ -282,6 +282,9 @@ Este proyecto es **ingeniería de software**: todo código debe:
 - Revisión del PR #80: la lista de cancelables solo consulta salidas `BOARDING`/`BOARDING_CLOSED` y devuelve como
   máximo 100; el motivo está ligado explícitamente a su etiqueta y la interfaz confirma la cancelación, filtra el
   abordaje y lo marca cancelado en el comprobante de venta.
+- Revisión final del PR #80 (2026-11-30): la acción de `useActionState` avisa al componente padre antes de que la
+  revalidación quite el formulario; una prueba E2E vende dos boletos, cancela uno y verifica mensaje, comprobante y
+  ocupación.
 
 ### 2026-11-27 — Consulta de la bitácora (#69)
 - `/superadmin/bitacora` (solo `SUPERADMIN`): tabla de 50 registros por página, la más reciente primero, con fecha en
