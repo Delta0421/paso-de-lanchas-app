@@ -239,6 +239,13 @@ Este proyecto es **ingeniería de software**: todo código debe:
 - `npm run dev:aprobar-computadoras` queda solo para desarrollo; acepta un correo para aprobar solo las de esa cuenta
   (lo usan las pruebas de navegador, que corren en paralelo).
 
+### 2026-11-27 — Cancelación de salida, retorno y administración de choferes (#46, #13)
+- Cancelación de salida y retorno (#46): validación estricta de muelle (`actorDockId`) en cancelación, salida de retorno
+  y consulta de abordajes, auditoría obligatoria con `auditLogger` y uso de `prismaAuditLogger` compartido en la acción
+  del detalle.
+- Choferes (#13): casos de uso (`list-drivers`, `update-driver`, `assign-driver-to-vessel`, `unassign-driver`),
+  repositorio Prisma y vistas `/admin/choferes` y `/admin/choferes/[id]` protegidas con
+  `requireRole("ADMIN", "SUPERADMIN")`.
 ### 2026-11-26 — Fila y salidas (#43) y choferes (#13)
 - Fila y salidas (#43): se incorporaron la validación de muelle en `enqueueDeparture`, el bloqueo de muelle con `FOR UPDATE` dentro de transacciones, el registro en bitácora de auditoría (`DEPARTURE_ENQUEUED`, `DEPARTURE_BOARDING_STARTED` y `DEPARTURE_BOARDING_CLOSED`) y pruebas de integración con chofer real.
 - Choferes (#13): se implementaron los casos de uso (`list-drivers`, `update-driver`, `assign-driver-to-vessel`, `unassign-driver`), el repositorio Prisma (`PrismaDriverRepository`) y las vistas de administración en `/admin/choferes` y `/admin/choferes/[id]` protegidas con `requireRole("ADMIN", "SUPERADMIN")`.
@@ -297,3 +304,24 @@ Este proyecto es **ingeniería de software**: todo código debe:
 - Lo que hoy registra la bitácora (RF-122): inicios y cierres de sesión, rechazos, registro, contraseñas, cuentas del
   personal, computadoras, recargas, reembolsos, ajustes, tarifas, embarcaciones, fila y salidas. Con el #67 ya se
   registran el cobro del cruce y el QR rechazado; faltan las de choferes (#66) y cancelaciones (#59), que llegan con sus PRs.
+
+### 2026-11-27 — Mapa en vivo (#72)
+- `/pasajero/mapa` (enlace "Ver el mapa en vivo" en el inicio) y `/admin/mapa` (el admin ve además la ocupación,
+  RF-081). Muelles y embarcaciones en tránsito sobre un mapa de **OpenStreetMap** con **MapLibre 6.18.0** (versión fija,
+  gratuito y sin llave; se muestra el crédito que pide su licencia).
+- Se actualiza cada 7 s sin recargar (RF-078) desde `GET /api/mapa`, que exige sesión y no trae datos personales (ni
+  chofer ni pasajeros).
+- **Llegada estimada (RF-079):** con ubicación reciente y en movimiento (≥ 2 km/h), distancia que falta al muelle entre
+  la velocidad; si no, hora de salida más `crossing_minutes`.
+- **Sin señal (RF-080):** una ubicación con más de 60 s se marca "Sin señal reciente · última ubicación hace X min".
+- Coordenadas basura del celular se descartan.
+- Debajo del mapa hay una **lista accesible** con la misma información; si el equipo no soporta WebGL, la lista
+  sigue funcionando.
+- La consulta toma la **última** ubicación de cada salida en tránsito con un `LEFT JOIN LATERAL` sobre el índice
+  `trip_locations(departure_id, recorded_at)`.
+- **El GPS del chofer (#49) todavía no existe:** `npm run dev:simular-viaje` simula una lancha que cruza en 2 minutos
+  (también sirve para la demo). El #49 solo tiene que insertar en `trip_locations` y el mapa ya lo muestra.
+- MapLibre 6 no encuentra su worker con el empaquetado de Next.js. `scripts/copy-maplibre-worker.mjs` lo copia a
+  `public/vendor/` antes de `dev` y `build`; esa carpeta va en `.gitignore` y fuera del lint.
+- **Hallazgo:** las coordenadas de los muelles del seed caen en el centro de Coatzacoalcos, sobre tierra. Hay que
+  tomarlas reales en la visita de campo.
